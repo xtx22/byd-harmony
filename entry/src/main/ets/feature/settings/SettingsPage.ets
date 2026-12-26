@@ -11,6 +11,8 @@ import { SysPerm } from '../../core/system/SysPerm';
 // ★ 2026-11-17（用户：「把我的 tab 中所有的设置项的注释显示保持与波形采样调整设置中一致（长按显示）」）：
 //   常驻灰字说明改成「长按标题就地弹说明」，与波形采样调整同一套手势 → 复用同一个 TipLabel。
 import { TipLabel } from '../../app/widgets/TipLabel';
+// ★ 3.06.94（对齐安卓 3.26.231）：控车确认三档设置的写入口。
+import { cfmModeSet, CfmMode } from '../../common/ConfirmGate';
 // ★ 2026-11-01（用户：「将设备后台运行时长更改为后台运行，显示已连续运行*分」）：
 //   读数取本次进程启动时刻，进程被杀重启后从零累计。
 // ★ 2026-11-03：该时刻从 CarNativeBridge 搬到 AppCtx（H5 桥整层已删除，
@@ -419,6 +421,8 @@ export struct SettingsSubPage {
   // ★ 2026-11-17（用户：「保活节拍固化为 30S，不再可以设置」）：节拍已写死 30s，
   //   dogSec 这个 UI 状态随「保活节拍」行一并删除。
   @Local dogOn: boolean = true;
+  // ★ 3.06.94（对齐安卓 3.26.231）：控车确认模式（sensitive=只拦危险动作[默认] / all / off）。
+  @Local cfmMode: string = 'sensitive';
   // ★ 2026-11-01（用户：「将设备后台运行时长更改为后台运行，显示已连续运行*分」）：
   //   该行由「可调时长」改为「只读读数」——展示本次进程连续运行时长（进程被杀重启后从零累计）。
   @Local runText: string = '已连续运行 0 分';
@@ -442,6 +446,8 @@ export struct SettingsSubPage {
   @Local nightEnd: string = '06:30';
 
   aboutToAppear(): void {
+    // ★ 3.06.94：读控车确认模式（默认只拦危险动作）。
+    this.cfmMode = Preferences.get('cfm_mode', 'sensitive');
     this.reload();
     this.tickUptime();
     if (this.runTimer < 0) {
@@ -742,7 +748,33 @@ export struct SettingsSubPage {
         //     · 锁车概率窗口 → FAR_WINDOW_ROUNDS/HITS（18 轮 15 命中）。
         //   ⚠ 盘里的旧键仍在（qinl_store 里的 historically 值不删），只是 UI 不再给入口。
 
-
+        Divider().color(theme.p.divider)
+        // ★★★ 3.06.94（对齐安卓 3.26.231 审核）：控车确认三档。
+        //   默认「只拦危险动作」——解锁/后备箱开·关/启动/熄火/升窗/透气先弹确认；
+        //   「全部确认」所有控车按钮都弹；「不确认」全部直接执行（连危险动作也不弹，
+        //   文案如实警告，安卓 1739 行同口径）。
+        Row({ space: SP.s }) {
+          Text('控车确认')
+            .fontSize(FS.body)
+            .fontColor(theme.p.text)
+            .layoutWeight(1)
+          ForEach([['sensitive', '只拦危险'], ['all', '全部确认'], ['off', '不确认']],
+            (o: string[]) => {
+              Text(o[1])
+                .fontSize(FS.cap)
+                .fontColor(this.cfmMode === o[0] ? theme.p.onAccent : theme.p.textSub)
+                .padding({ left: SP.s, right: SP.s, top: 6, bottom: 6 })
+                .borderRadius(RAD.pill)
+                .backgroundColor(this.cfmMode === o[0] ? theme.p.accent : Color.Transparent)
+                .border({ width: 1, color: this.cfmMode === o[0] ? theme.p.accent : theme.p.divider })
+                .onClick((): void => {
+                  this.cfmMode = o[0];
+                  cfmModeSet(o[0] as CfmMode);
+                })
+            }, (o: string[]): string => o[0])
+        }
+        .width('100%')
+        .alignItems(VerticalAlign.Center)
       }
       .width('100%')
       .padding(SP.l)

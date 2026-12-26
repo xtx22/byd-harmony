@@ -6,6 +6,7 @@ import { CommandBus } from '../../core/command/CommandBus';
 import { CarAction, commandLabel } from '../../controller/CarCommands';
 import { ControlOutcome } from '../../service/BleDaemon';
 import { Metric, YES, isFuelCar, isPureEv } from '../../model/CarStatus';
+import { cfmAsk } from '../../common/ConfirmGate';
 import { Router, Routes } from '../../app/Router';
 import { Preferences } from '../../common/Preferences';
 import { SoundPlayer } from '../../common/SoundPlayer';
@@ -299,33 +300,21 @@ export struct HomeView {
     });
   }
 
-  /** 危险动作二次确认（启动/开尾箱会改变车辆状态）；空调进二级页调参数。 */
+  /**
+   * 危险动作二次确认。
+   * ★ 3.06.94（对齐安卓 3.26.231 ★★★ 审核）：原来只有启动/开尾箱两个动作硬编码
+   *   弹确认、其余直接发 —— 现在统一走 ConfirmGate 三档模式（默认只拦危险动作：
+   *   解锁/后备箱开·关/启动/熄火/升窗/透气），每句说明"按下去会发生什么"，
+   *   与安卓 cfmAsk 同语义；空调进二级页调参数不变。
+   */
   private confirmFire(a: CarAction): void {
     if (a === 'acOn') {
       Router.push(Routes.CLIMATE);
       return;
     }
-    const label: string = commandLabel(a);
-    if (a === 'start' || a === 'trunk') {
-      AlertDialog.show({
-        title: '确认' + label + '？',
-        message: a === 'start' ? '远程启动会让车辆进入可行驶状态，请确认人在车旁或车已停稳。' : '开启后备箱前请确认周围安全。',
-        primaryButton: {
-          value: '取消',
-          action: (): void => {
-          },
-        },
-        secondaryButton: {
-          value: '确认' + label,
-          fontColor: theme.p.danger,
-          action: (): void => {
-            this.fire(a);
-          },
-        },
-      });
-      return;
-    }
-    this.fire(a);
+    cfmAsk(a, (): void => {
+      this.fire(a);
+    });
   }
 
   /**
