@@ -1,0 +1,7 @@
+# ninja log v7
+1	55	1798300375709734614	CMakeFiles/dl.dir/libdl_stub.c.o	3429795ebfe60be5
+1	84	1798300375709905731	CMakeFiles/wbskshim.dir/napi_init.c.o	f8d5a67929c6ae24
+1	84	1798300375709418675	CMakeFiles/log.dir/liblog_stub.c.o	24de2b1443291ad0
+55	117	1798300375763649697	/Users/tangzhihua/Desktop/git/qinl-car-harmony/entry/build/default/intermediates/cmake/default/obj/arm64-v8a/libdl.so	de30c2b3b3afbf72
+84	139	1798300375792653478	/Users/tangzhihua/Desktop/git/qinl-car-harmony/entry/build/default/intermediates/cmake/default/obj/arm64-v8a/liblog.so	10c311fed119e1e1
+139	191	1798300375847586787	/Users/tangzhihua/Desktop/git/qinl-car-harmony/entry/build/default/intermediates/cmake/default/obj/arm64-v8a/libwbskshim.so	c6dd150181631323

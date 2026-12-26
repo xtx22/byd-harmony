@@ -1,0 +1,26 @@
+{
+  "modulePathMap": {
+    "entry": "/Users/tangzhihua/Desktop/git/qinl-car-harmony/entry"
+  },
+  "compileMode": "esmodule",
+  "projectRootPath": "/Users/tangzhihua/Desktop/git/qinl-car-harmony",
+  "nodeModulesPath": "/Users/tangzhihua/Desktop/git/qinl-car-harmony/entry/build/default/intermediates/loader_out/default/node_modules",
+  "byteCodeHarInfo": {},
+  "declarationEntry": [],
+  "moduleName": "entry",
+  "hspNameOhmMap": {},
+  "harNameOhmMap": {},
+  "packageManagerType": "ohpm",
+  "compileEntry": [
+    "/Users/tangzhihua/Desktop/git/qinl-car-harmony/entry/build/default/generated/r/default/ResourceTable.ts"
+  ],
+  "otherCompileFiles": [],
+  "dynamicImportLibInfo": {},
+  "routerMap": [],
+  "hspResourcesMap": {},
+  "updateVersionInfo": {},
+  "customizedHar": false,
+  "anBuildOutPut": "/Users/tangzhihua/Desktop/git/qinl-car-harmony/entry/build/default/intermediates/loader_out/default/an/arm64-v8a",
+  "anBuildMode": "type",
+  "pkgName2OtherCompileFiles": {}
+}

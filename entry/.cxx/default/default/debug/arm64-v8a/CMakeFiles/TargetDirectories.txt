@@ -1,0 +1,5 @@
+/Users/tangzhihua/Desktop/git/qinl-car-harmony/entry/.cxx/default/default/debug/arm64-v8a/CMakeFiles/log.dir
+/Users/tangzhihua/Desktop/git/qinl-car-harmony/entry/.cxx/default/default/debug/arm64-v8a/CMakeFiles/dl.dir
+/Users/tangzhihua/Desktop/git/qinl-car-harmony/entry/.cxx/default/default/debug/arm64-v8a/CMakeFiles/wbskshim.dir
+/Users/tangzhihua/Desktop/git/qinl-car-harmony/entry/.cxx/default/default/debug/arm64-v8a/CMakeFiles/edit_cache.dir
+/Users/tangzhihua/Desktop/git/qinl-car-harmony/entry/.cxx/default/default/debug/arm64-v8a/CMakeFiles/rebuild_cache.dir

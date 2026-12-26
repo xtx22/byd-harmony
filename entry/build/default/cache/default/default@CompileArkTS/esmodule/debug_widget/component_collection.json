@@ -1,0 +1,9 @@
+{
+  "entry/src/main/ets/widget/pages/WidgetCard.ets": [
+    "Stack",
+    "Text",
+    "Image",
+    "Row",
+    "If"
+  ]
+}

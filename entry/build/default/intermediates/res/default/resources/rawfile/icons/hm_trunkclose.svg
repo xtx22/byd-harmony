@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="#2AD4EE" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+  <!-- 关尾箱（fix78，用户素材重绘，样式=hm_unlock） -->
+  <path d="M2 4C4.4 4.12 7.1 4.35 9 4.9L18.4 9.1C19.2 9.5 19.75 10.3 19.9 11.6L20.05 13.2C20.1 14.4 19.7 15.5 19 16.5C18.6 17 18.1 17.2 17.5 17.2L13.4 17.25"/>
+  <path d="M2 17.4L8.3 17.25"/>
+  <circle cx="11.15" cy="17.05" r="2.9"/>
+</svg>
