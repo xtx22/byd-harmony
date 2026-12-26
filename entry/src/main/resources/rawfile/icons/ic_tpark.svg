@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" fill="#FFFFFF">
+  <!-- 临时停车 · 实心剪影版（tempPark 28px 圆钮 fillColor 染色用） -->
+  <!-- P：实心字，碗内挖空 -->
+  <path fill-rule="evenodd" d="M7.2 5.4H11.6A3.7 3.7 0 0 1 11.6 12.8H8.9V18.6H7.2ZM8.9 7.1V11.1H11.5A2 2 0 0 0 11.5 7.1Z"/>
+  <!-- 时钟：实心圆，指针挖空 -->
+  <path fill-rule="evenodd" d="M16.2 12.6A3.7 3.7 0 1 1 16.2 20A3.7 3.7 0 0 1 16.2 12.6ZM15.75 14.2H16.65V15.75H18.2V16.65H15.75Z"/>
+</svg>

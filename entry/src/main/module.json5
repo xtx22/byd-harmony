@@ -1,0 +1,104 @@
+{
+  "module": {
+    "name": "entry",
+    "type": "entry",
+    "description": "$string:module_desc",
+    "mainElement": "MainAbility",
+    "deviceTypes": ["phone"],
+    "deliveryWithInstall": true,
+    "installationFree": false,
+    "pages": "$profile:main_pages",
+    "extensionAbilities": [
+      {
+        "name": "EntryFormAbility",
+        "srcEntry": "./ets/widget/entryformability/EntryFormAbility.ets",
+        "label": "$string:widget_display_name",
+        "description": "$string:widget_desc",
+        "type": "form",
+        "metadata": [
+          {
+            "name": "ohos.extension.form",
+            "resource": "$profile:form_config"
+          }
+        ]
+      },
+      {
+        "name": "GuardWorkScheduler",
+        "srcEntry": "./ets/extension/GuardWorkScheduler.ts",
+        "description": "守护被杀后系统拉起的周期自检扩展（判活→快扫→一键恢复通知）",
+        "type": "workScheduler"
+      }
+    ],
+    "abilities": [
+      {
+        "name": "MainAbility",
+        "srcEntry": "./ets/MainAbility/MainAbility.ts",
+        "description": "$string:MainAbility_desc",
+        "icon": "$media:icon",
+        "label": "$string:MainAbility_label",
+        // ★ fix114（用户：「冷启动有两个启动画面」）：系统启动窗只负责「纯黑打底」，
+        //   图标换全透明占位 —— 品牌视觉统一交给 App 内首帧闪屏（Root.bootSplash），
+        //   否则「系统 BYD 小图标 + 内嵌完整图」会连闪两屏。
+        "startWindowIcon": "$media:start_icon_blank",
+        "startWindowBackground": "$color:start_window_background",
+        "exported": true,
+        "backgroundModes": ["bluetoothInteraction"],
+        "skills": [
+          {
+            "entities": ["entity.system.home"],
+            "actions": ["ohos.want.action.home"]
+          }
+        ]
+      }
+    ],
+    "requestPermissions": [
+      {
+        "name": "ohos.permission.ACCESS_BLUETOOTH",
+        "reason": "$string:perm_bt_access",
+        "usedScene": { "abilities": ["MainAbility"], "when": "always" }
+      },
+      {
+        "name": "ohos.permission.LOCATION",
+        "reason": "$string:perm_location",
+        "usedScene": { "abilities": ["MainAbility"], "when": "always" }
+      },
+      {
+        "name": "ohos.permission.APPROXIMATELY_LOCATION",
+        "reason": "$string:perm_location",
+        "usedScene": { "abilities": ["MainAbility"], "when": "always" }
+      },
+      {
+        "name": "ohos.permission.KEEP_BACKGROUND_RUNNING"
+      },
+      {
+        // ★ 2026-11-08：自动解锁/上锁的振动回执（common/Haptics.ts）。
+        //   normal 级别的普通权限，系统级授予，不需要向用户弹框申请。
+        "name": "ohos.permission.VIBRATE"
+      },
+      {
+        "name": "ohos.permission.INTERNET"
+      },
+      {
+        "name": "ohos.permission.CAMERA",
+        "reason": "$string:perm_camera",
+        "usedScene": { "abilities": ["MainAbility"], "when": "inuse" }
+      },
+      {
+        // ★ 2026-11-07（用户：「移植后台扫描抑制」）：读当前连接的 SSID 判断"是否在家"。
+        //   仅用于「连上家庭 WiFi 就停后台扫描」，不上传、不落库。
+        "name": "ohos.permission.GET_WIFI_INFO"
+      },
+      {
+        // ★ 2026-11-15（用户：「导出诊断包…文件保存的位置默认在我的手机/Download」）：
+        //   `ohos.permission.READ_WRITE_DOWNLOAD_DIRECTORY` 是 **normal / user_grant**（API 11+），
+        //   拿到它就能直接往公共 Download 写文件，不必每次弹「另存为」。
+        //   真机实证（API 26 / OpenHarmony-7.0.0.111）：没有这条权限时
+        //   `Environment.getUserDownloadDir()` 直接抛 801，直写
+        //   `/storage/Users/currentUser/Download` 报 13900001 EPERM。
+        "name": "ohos.permission.READ_WRITE_DOWNLOAD_DIRECTORY",
+        "reason": "$string:perm_download",
+        "usedScene": { "abilities": ["MainAbility"], "when": "inuse" }
+      }
+    ]
+  }
+}
