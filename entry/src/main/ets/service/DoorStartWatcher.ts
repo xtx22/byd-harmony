@@ -261,7 +261,6 @@ export class DoorStartWatcher {
    * @param why 触发来源，只用于日志（「自动解锁」/「手动解锁」）
    */
   static arm(why: string): void {
-  static arm(why: string): void {
     // ★ 3.06.94（对齐安卓 3.26.262）：解锁上电开着 → 解锁成功**直接**按上电方式发一次
     //   （不等拉门）；上电=只走云端启动、开空调=只走蓝牙 0x03 —— 与安卓口径一致。
     if (DoorStartWatcher.enabledUnlock()) {
