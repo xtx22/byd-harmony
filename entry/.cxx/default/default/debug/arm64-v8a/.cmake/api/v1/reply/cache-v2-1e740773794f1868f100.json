@@ -91,7 +91,7 @@
 				}
 			],
 			"type" : "INTERNAL",
-			"value" : "/Users/tangzhihua/Desktop/git/qinl-car-harmony/entry/.cxx/default/default/debug/arm64-v8a"
+			"value" : "/Users/tangzhihua/Desktop/git/byd-harmony/entry/.cxx/default/default/debug/arm64-v8a"
 		},
 		{
 			"name" : "CMAKE_CACHE_MAJOR_VERSION",
@@ -515,7 +515,7 @@
 				}
 			],
 			"type" : "STATIC",
-			"value" : "/Users/tangzhihua/Desktop/git/qinl-car-harmony/entry/.cxx/default/default/debug/arm64-v8a/CMakeFiles/pkgRedirects"
+			"value" : "/Users/tangzhihua/Desktop/git/byd-harmony/entry/.cxx/default/default/debug/arm64-v8a/CMakeFiles/pkgRedirects"
 		},
 		{
 			"name" : "CMAKE_FIND_ROOT_PATH",
@@ -527,7 +527,7 @@
 				}
 			],
 			"type" : "UNINITIALIZED",
-			"value" : "/Users/tangzhihua/Desktop/git/qinl-car-harmony/entry/.cxx/default/default/debug/hvigor/arm64-v8a"
+			"value" : "/Users/tangzhihua/Desktop/git/byd-harmony/entry/.cxx/default/default/debug/hvigor/arm64-v8a"
 		},
 		{
 			"name" : "CMAKE_GENERATOR",
@@ -587,7 +587,7 @@
 				}
 			],
 			"type" : "INTERNAL",
-			"value" : "/Users/tangzhihua/Desktop/git/qinl-car-harmony/entry/src/main/cpp"
+			"value" : "/Users/tangzhihua/Desktop/git/byd-harmony/entry/src/main/cpp"
 		},
 		{
 			"name" : "CMAKE_INSTALL_PREFIX",
@@ -623,7 +623,7 @@
 				}
 			],
 			"type" : "UNINITIALIZED",
-			"value" : "/Users/tangzhihua/Desktop/git/qinl-car-harmony/entry/build/default/intermediates/cmake/default/obj/arm64-v8a"
+			"value" : "/Users/tangzhihua/Desktop/git/byd-harmony/entry/build/default/intermediates/cmake/default/obj/arm64-v8a"
 		},
 		{
 			"name" : "CMAKE_LINKER",
@@ -1219,7 +1219,7 @@
 				}
 			],
 			"type" : "UNINITIALIZED",
-			"value" : "/Users/tangzhihua/Desktop/git/qinl-car-harmony/entry/.cxx/default/default/debug/hvigor/arm64-v8a/summary.cmake"
+			"value" : "/Users/tangzhihua/Desktop/git/byd-harmony/entry/.cxx/default/default/debug/hvigor/arm64-v8a/summary.cmake"
 		},
 		{
 			"name" : "UNIX",
@@ -1327,7 +1327,7 @@
 				}
 			],
 			"type" : "STATIC",
-			"value" : "/Users/tangzhihua/Desktop/git/qinl-car-harmony/entry/.cxx/default/default/debug/arm64-v8a"
+			"value" : "/Users/tangzhihua/Desktop/git/byd-harmony/entry/.cxx/default/default/debug/arm64-v8a"
 		},
 		{
 			"name" : "wbskshim_IS_TOP_LEVEL",
@@ -1363,7 +1363,7 @@
 				}
 			],
 			"type" : "STATIC",
-			"value" : "/Users/tangzhihua/Desktop/git/qinl-car-harmony/entry/src/main/cpp"
+			"value" : "/Users/tangzhihua/Desktop/git/byd-harmony/entry/src/main/cpp"
 		}
 	],
 	"kind" : "cache",

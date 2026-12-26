@@ -1,20 +1,20 @@
 [
 {
-  "directory": "/Users/tangzhihua/Desktop/git/qinl-car-harmony/entry/.cxx/default/default/debug/arm64-v8a",
-  "command": "/Applications/DevEco-Studio.app/Contents/sdk/default/openharmony/native/llvm/bin/clang --target=aarch64-linux-ohos --gcc-toolchain=/Applications/DevEco-Studio.app/Contents/sdk/default/openharmony/native/llvm --sysroot=/Applications/DevEco-Studio.app/Contents/sdk/default/openharmony/native/sysroot -Dlog_EXPORTS -I/Applications/DevEco-Studio.app/Contents/sdk/default/hms/native/sysroot/usr/include -fdata-sections -ffunction-sections -funwind-tables -fstack-protector-strong -no-canonical-prefixes -fno-addrsig -Wa,--noexecstack -Wformat -Werror=format-security  -D__MUSL__ -O0 -g -fno-limit-debug-info  -std=gnu11 -fPIC -o CMakeFiles/log.dir/liblog_stub.c.o -c /Users/tangzhihua/Desktop/git/qinl-car-harmony/entry/src/main/cpp/liblog_stub.c",
-  "file": "/Users/tangzhihua/Desktop/git/qinl-car-harmony/entry/src/main/cpp/liblog_stub.c",
+  "directory": "/Users/tangzhihua/Desktop/git/byd-harmony/entry/.cxx/default/default/debug/arm64-v8a",
+  "command": "/Applications/DevEco-Studio.app/Contents/sdk/default/openharmony/native/llvm/bin/clang --target=aarch64-linux-ohos --gcc-toolchain=/Applications/DevEco-Studio.app/Contents/sdk/default/openharmony/native/llvm --sysroot=/Applications/DevEco-Studio.app/Contents/sdk/default/openharmony/native/sysroot -Dlog_EXPORTS -I/Applications/DevEco-Studio.app/Contents/sdk/default/hms/native/sysroot/usr/include -fdata-sections -ffunction-sections -funwind-tables -fstack-protector-strong -no-canonical-prefixes -fno-addrsig -Wa,--noexecstack -Wformat -Werror=format-security  -D__MUSL__ -O0 -g -fno-limit-debug-info  -std=gnu11 -fPIC -o CMakeFiles/log.dir/liblog_stub.c.o -c /Users/tangzhihua/Desktop/git/byd-harmony/entry/src/main/cpp/liblog_stub.c",
+  "file": "/Users/tangzhihua/Desktop/git/byd-harmony/entry/src/main/cpp/liblog_stub.c",
   "output": "CMakeFiles/log.dir/liblog_stub.c.o"
 },
 {
-  "directory": "/Users/tangzhihua/Desktop/git/qinl-car-harmony/entry/.cxx/default/default/debug/arm64-v8a",
-  "command": "/Applications/DevEco-Studio.app/Contents/sdk/default/openharmony/native/llvm/bin/clang --target=aarch64-linux-ohos --gcc-toolchain=/Applications/DevEco-Studio.app/Contents/sdk/default/openharmony/native/llvm --sysroot=/Applications/DevEco-Studio.app/Contents/sdk/default/openharmony/native/sysroot -Ddl_EXPORTS -I/Applications/DevEco-Studio.app/Contents/sdk/default/hms/native/sysroot/usr/include -fdata-sections -ffunction-sections -funwind-tables -fstack-protector-strong -no-canonical-prefixes -fno-addrsig -Wa,--noexecstack -Wformat -Werror=format-security  -D__MUSL__ -O0 -g -fno-limit-debug-info  -std=gnu11 -fPIC -o CMakeFiles/dl.dir/libdl_stub.c.o -c /Users/tangzhihua/Desktop/git/qinl-car-harmony/entry/src/main/cpp/libdl_stub.c",
-  "file": "/Users/tangzhihua/Desktop/git/qinl-car-harmony/entry/src/main/cpp/libdl_stub.c",
+  "directory": "/Users/tangzhihua/Desktop/git/byd-harmony/entry/.cxx/default/default/debug/arm64-v8a",
+  "command": "/Applications/DevEco-Studio.app/Contents/sdk/default/openharmony/native/llvm/bin/clang --target=aarch64-linux-ohos --gcc-toolchain=/Applications/DevEco-Studio.app/Contents/sdk/default/openharmony/native/llvm --sysroot=/Applications/DevEco-Studio.app/Contents/sdk/default/openharmony/native/sysroot -Ddl_EXPORTS -I/Applications/DevEco-Studio.app/Contents/sdk/default/hms/native/sysroot/usr/include -fdata-sections -ffunction-sections -funwind-tables -fstack-protector-strong -no-canonical-prefixes -fno-addrsig -Wa,--noexecstack -Wformat -Werror=format-security  -D__MUSL__ -O0 -g -fno-limit-debug-info  -std=gnu11 -fPIC -o CMakeFiles/dl.dir/libdl_stub.c.o -c /Users/tangzhihua/Desktop/git/byd-harmony/entry/src/main/cpp/libdl_stub.c",
+  "file": "/Users/tangzhihua/Desktop/git/byd-harmony/entry/src/main/cpp/libdl_stub.c",
   "output": "CMakeFiles/dl.dir/libdl_stub.c.o"
 },
 {
-  "directory": "/Users/tangzhihua/Desktop/git/qinl-car-harmony/entry/.cxx/default/default/debug/arm64-v8a",
-  "command": "/Applications/DevEco-Studio.app/Contents/sdk/default/openharmony/native/llvm/bin/clang --target=aarch64-linux-ohos --gcc-toolchain=/Applications/DevEco-Studio.app/Contents/sdk/default/openharmony/native/llvm --sysroot=/Applications/DevEco-Studio.app/Contents/sdk/default/openharmony/native/sysroot -Dwbskshim_EXPORTS -I/Applications/DevEco-Studio.app/Contents/sdk/default/hms/native/sysroot/usr/include -fdata-sections -ffunction-sections -funwind-tables -fstack-protector-strong -no-canonical-prefixes -fno-addrsig -Wa,--noexecstack -Wformat -Werror=format-security  -D__MUSL__ -O0 -g -fno-limit-debug-info  -std=gnu11 -fPIC -o CMakeFiles/wbskshim.dir/napi_init.c.o -c /Users/tangzhihua/Desktop/git/qinl-car-harmony/entry/src/main/cpp/napi_init.c",
-  "file": "/Users/tangzhihua/Desktop/git/qinl-car-harmony/entry/src/main/cpp/napi_init.c",
+  "directory": "/Users/tangzhihua/Desktop/git/byd-harmony/entry/.cxx/default/default/debug/arm64-v8a",
+  "command": "/Applications/DevEco-Studio.app/Contents/sdk/default/openharmony/native/llvm/bin/clang --target=aarch64-linux-ohos --gcc-toolchain=/Applications/DevEco-Studio.app/Contents/sdk/default/openharmony/native/llvm --sysroot=/Applications/DevEco-Studio.app/Contents/sdk/default/openharmony/native/sysroot -Dwbskshim_EXPORTS -I/Applications/DevEco-Studio.app/Contents/sdk/default/hms/native/sysroot/usr/include -fdata-sections -ffunction-sections -funwind-tables -fstack-protector-strong -no-canonical-prefixes -fno-addrsig -Wa,--noexecstack -Wformat -Werror=format-security  -D__MUSL__ -O0 -g -fno-limit-debug-info  -std=gnu11 -fPIC -o CMakeFiles/wbskshim.dir/napi_init.c.o -c /Users/tangzhihua/Desktop/git/byd-harmony/entry/src/main/cpp/napi_init.c",
+  "file": "/Users/tangzhihua/Desktop/git/byd-harmony/entry/src/main/cpp/napi_init.c",
   "output": "CMakeFiles/wbskshim.dir/napi_init.c.o"
 }
 ]

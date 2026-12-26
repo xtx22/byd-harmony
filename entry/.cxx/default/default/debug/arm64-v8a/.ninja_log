@@ -5,3 +5,9 @@
 55	117	1798300375763649697	/Users/tangzhihua/Desktop/git/qinl-car-harmony/entry/build/default/intermediates/cmake/default/obj/arm64-v8a/libdl.so	de30c2b3b3afbf72
 84	139	1798300375792653478	/Users/tangzhihua/Desktop/git/qinl-car-harmony/entry/build/default/intermediates/cmake/default/obj/arm64-v8a/liblog.so	10c311fed119e1e1
 139	191	1798300375847586787	/Users/tangzhihua/Desktop/git/qinl-car-harmony/entry/build/default/intermediates/cmake/default/obj/arm64-v8a/libwbskshim.so	c6dd150181631323
+15	551	1798301276270805014	CMakeFiles/dl.dir/libdl_stub.c.o	461e79e813771a57
+15	559	1798301276271562765	CMakeFiles/wbskshim.dir/napi_init.c.o	17764fbf2fde96d5
+14	562	1798301276270173680	CMakeFiles/log.dir/liblog_stub.c.o	480192fe105d56b3
+563	861	1798301276818682401	/Users/tangzhihua/Desktop/git/byd-harmony/entry/build/default/intermediates/cmake/default/obj/arm64-v8a/liblog.so	34aab94c816b0992
+552	862	1798301276807586053	/Users/tangzhihua/Desktop/git/byd-harmony/entry/build/default/intermediates/cmake/default/obj/arm64-v8a/libdl.so	b79585f603b132ec
+862	923	1798301277117806337	/Users/tangzhihua/Desktop/git/byd-harmony/entry/build/default/intermediates/cmake/default/obj/arm64-v8a/libwbskshim.so	cce575c658a6b8ee
