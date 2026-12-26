@@ -1,0 +1,17 @@
+{
+  "signingConfigs": [
+    {
+      "name": "default",
+      "type": "HarmonyOS",
+      "material": {
+        "certpath": "/Users/tangzhihua/.ohos/config/default_byd-harmony_siWRraqsbJCqgppHtb2kW5Zs46TAgS4S7Dgzscb6RW4=.cer",
+        "keyAlias": "debugKey",
+        "keyPassword": "0000001B147E3AA8C4B87DFC7819ADAC23842819E2C0DDC8B1DF279C3ACDF42DC340FD9C2627E80CF58383",
+        "profile": "/Users/tangzhihua/.ohos/config/default_byd-harmony_siWRraqsbJCqgppHtb2kW5Zs46TAgS4S7Dgzscb6RW4=.p7b",
+        "signAlg": "SHA256withECDSA",
+        "storeFile": "/Users/tangzhihua/.ohos/config/default_byd-harmony_siWRraqsbJCqgppHtb2kW5Zs46TAgS4S7Dgzscb6RW4=.p12",
+        "storePassword": "0000001B052BEFED50D952B5F9D2BA8753CA7202DC644DADBE59FC9A1FD6709E3737027E9A6D26FC33E493"
+      }
+    }
+  ]
+}
