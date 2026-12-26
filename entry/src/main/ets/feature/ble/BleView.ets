@@ -293,6 +293,11 @@ const TIP_DOOR: string = '解锁后布防 60 秒，窗内命中就发一次（�
   '静止时反而可能很久没有帧 —— 那是"没变化"，不是"没连上"。\n' +
   '⚠ 只标定了主驾门这一位。其它门的位号已在 b6.0~b6.3 上标定过（见项目文档），未参与判定。';
 
+const TIP_UNLOCK: string = '★ 3.06.94（对齐安卓 3.24.13）：解锁成功就直接按「上电方式」发一次，不等拉门。
+' +
+  '与「拉门自动上电」二选一互斥（开一个另一个自动关）。
+' +
+  '上电档只走云端启动；开空调档只走蓝牙 0x03。';
 const TIP_DOOR_CMD: string = '拉门命中后发哪条：只上电，或连空调一起开。二选一，一次命中只发一条。';
 
 const TIP_DOOR_SRC: string = '选哪条判据就只走哪条通道，失败如实记，互不兜底。右边标着最终走哪条。';
@@ -477,6 +482,9 @@ export struct BleView {
   @Local pocketOn: boolean = true;
   // ★ 2026-11-07（拉门自动上电）：开关 / 拉门后发送的指令 / 判据来源
   @Local doorStartOn: boolean = false;
+  // ★ 3.06.94（对齐安卓 3.26.262）：解锁上电开关 + 三种自动上电共用的「上电方式」。
+  @Local unlockStartOn: boolean = false;
+  @Local powerMode: string = 'power';
   @Local doorStartCmd: string = 'power';
   @Local doorStartSrc: string = 'ble';
   // ★ 2026-11-15（用户：「拉门自动上电的注释与开门自动执行的开关不同步」）：
@@ -703,6 +711,8 @@ export struct BleView {
     // ★ 2026-11-07：口袋遮挡补偿的真源（Preferences 键，与安卓 pocket.* 同名口径）
     this.pocketOn = PocketParams.enabled();
     this.doorStartOn = DoorStartWatcher.enabled();
+    this.unlockStartOn = DoorStartWatcher.enabledUnlock();
+    this.powerMode = DoorStartWatcher.cmd();
     this.doorStartStatus = DoorStartWatcher.statusText();
     this.doorStartCmd = DoorStartWatcher.cmd();
     this.doorStartSrc = DoorStartWatcher.src();
@@ -1742,6 +1752,56 @@ export struct BleView {
             //   这里不回头再读偏好，直接给确定值，避免"开关拨了注释没动"）。
             this.doorStartStatus = on ? '已开启 · 等待解锁布防' : '未开启';
           })
+
+          // ── ★ 3.06.94（对齐安卓 3.24.13 / 3.26.262）：解锁上电 —— 与拉门上电互斥，
+          //   解锁成功直接按「上电方式」发一次，不等拉门。──
+          this.switchRow('unlockStartOn', TIP_UNLOCK, '解锁上电', this.unlockStartOn,
+            (on: boolean): void => {
+              this.unlockStartOn = on;
+              DoorStartWatcher.setUnlockEnabled(on).then((): void => {
+                // 互斥由原生保证：开了解锁上电就把拉门上电的 UI 同步灭掉
+                this.doorStartOn = DoorStartWatcher.enabled();
+              }).catch((): void => {
+              });
+            })
+
+          // ── ★ 3.06.94（对齐安卓 3.26.262）：三种自动上电（拉门/解锁/刹车）共用
+          //   一个「上电方式」二选一：上电 = 只走云端启动；开空调 = 只走蓝牙 0x03。
+          //   三颗开关任一开着才显示（安卓 anyOn 同口径）。──
+          if (this.doorStartOn || this.unlockStartOn || this.brakePowerOnUi) {
+            Row({ space: SP.s }) {
+              Text('上电方式')
+                .fontSize(FS.body)
+                .fontColor(theme.p.text)
+                .layoutWeight(1)
+              ForEach([['power', '上电'], ['ac_on', '开空调']],
+                (o: string[]) => {
+                  Text(o[1])
+                    .fontSize(FS.cap)
+                    .fontColor(this.powerMode === o[0] ? theme.p.onAccent : theme.p.textSub)
+                    .padding({ left: SP.s, right: SP.s, top: 6, bottom: 6 })
+                    .borderRadius(RAD.pill)
+                    .backgroundColor(this.powerMode === o[0] ? theme.p.accent : Color.Transparent)
+                    .border({ width: 1, color: this.powerMode === o[0] ? theme.p.accent : theme.p.divider })
+                    .onClick((): void => {
+                      this.powerMode = o[0];
+                      DoorStartWatcher.setCmd(o[0]).then((): void => {
+                      }).catch((): void => {
+                      });
+                    })
+                }, (o: string[]): string => o[0])
+            }
+            .width('100%')
+            .alignItems(VerticalAlign.Center)
+            .margin({ top: 6 })
+            Text(this.powerMode === 'power'
+              ? '上电 = 只走云端启动指令；开空调 = 只走蓝牙 0x03（不转云端）。判据固定吃蓝牙订阅车况。'
+              : '开空调 = 只走蓝牙 0x03（不转云端）；拉门/解锁/刹车三条自动上电共用这一档。')
+              .fontSize(10)
+              .fontColor(theme.p.textDim)
+              .width('100%')
+              .margin({ top: 4 })
+          }
 
           // ── ★ 2026-11-25（用户：「加入刹车上电选项，指令发送 0xfa」）──
           //   独立于「拉门自动上电」：那边是拉门触发、发 0x02；这边是踩刹车触发、发 0xFA。

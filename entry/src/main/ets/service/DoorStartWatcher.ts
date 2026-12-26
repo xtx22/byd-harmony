@@ -189,31 +189,43 @@ export class DoorStartWatcher {
     return v === 'ac_on' ? 'ac_on' : 'power';
   }
 
-  /** 'cloud' / 'ble'（★ 3.06.22 默认改为 ble，与安卓 3.24.00 `DOOR_START_SOURCE` 默认一致）。 */
+  /**
+   * 判据来源。**★ 3.06.94（对齐安卓 3.26.262）：二选一已取消** —— 拉门车况判据
+   * 固定吃蓝牙订阅帧（0x23/0x28 哪路有车门位用哪路，0x3D 兜底），云端只做兜底，
+   * 不再有「云端车况」用户选项；旧盘值只记一次迁移日志后忽略。
+   */
   static src(): string {
-    // ★ 3.06.22（用户：「拉门上电选开空调后无响应」+ 对齐 3.24.00）：
-    //   安卓 `DOOR_START_SOURCE` 默认 `ble`（蓝牙判据 + 蓝牙下发，双向锁死）；
-    //   我们此前默认 `cloud`，云端判据要在 60s 窗里每 1s 拉一次车况，账号熔断/限流时
-    //   永远拿不到"门开"，表现就是"开了开关、选了开空调，拉门毫无反应"。
-    //   现在默认回 ble；老用户存过 'cloud' 的仍按 'cloud' 走，不会被这条改动掀翻。
-    // ★ 3.06.23（用户实测：「判据来源明明选的云端，日志里却变成蓝牙车况」）：
-    //   旧实现对"键不存在"和"存了但读不回"一律返回默认值，用户改过的选择一旦
-    //   没落盘（进程被杀在异步 put 之后）就会被默认值**静默覆盖**，事后无迹可查。
-    //   现在：① 只在键确实不存在时才用默认，并立即 `putSync` 落盘；
-    //        ② 缺失时留一行日志（只留一次），下次诊断能一眼看到"是没设置还是被覆盖"。
-    const v: string = Preferences.get('door_start_src', '');
-    if (v === 'cloud' || v === 'ble') return v;
-    if (!DoorStartWatcher.srcMissingLogged) {
+    const legacy: string = Preferences.get('door_start_src', '');
+    if (legacy === 'cloud' && !DoorStartWatcher.srcMissingLogged) {
       DoorStartWatcher.srcMissingLogged = true;
-      Logger.add('[拉门上电] 判据来源未设置（键缺失或值非法：' + (v.length > 0 ? v : '空') +
-        '）→ 按默认 ble 并立即落盘');
+      Logger.add('[拉门上电] 判据来源设置已随安卓 3.26.262 取消（固定蓝牙订阅车况），旧值 cloud 忽略');
+      Preferences.putSync('door_start_src', 'ble');
     }
-    Preferences.putSync('door_start_src', 'ble');
     return 'ble';
   }
-
   static setEnabled(on: boolean): Promise<void> {
+    // ★ 3.06.94（对齐安卓 3.24.13）：解锁上电与拉门上电**互斥**，原生层保证。
+    if (on && Preferences.get('unlock_start_enable', '0') === '1') {
+      Preferences.putSync('unlock_start_enable', '0');
+      Logger.add('[解锁上电] 与拉门上电互斥 → 已自动关闭解锁上电');
+    }
     return Preferences.put('door_start_enable', on ? '1' : '0');
+  }
+
+  /** ★ 3.06.94（对齐安卓 3.24.13 / 3.26.262）：解锁上电开关（解锁成功直接发上电方式）。 */
+  static enabledUnlock(): boolean {
+    return Preferences.get('unlock_start_enable', '0') === '1';
+  }
+
+  static setUnlockEnabled(on: boolean): Promise<void> {
+    if (on && DoorStartWatcher.enabled()) {
+      Preferences.putSync('door_start_enable', '0');
+      Logger.add('[拉门上电] 与解锁上电互斥 → 已自动关闭拉门上电');
+      DoorStartWatcher.disarm('切换为解锁上电');
+    }
+    Preferences.putSync('unlock_start_enable', on ? '1' : '0');
+    Logger.add('[解锁上电] ' + (on ? '开启：解锁即' + DoorStartWatcher.cmdCn() : '关闭'));
+    return Promise.resolve();
   }
 
   static setCmd(v: string): Promise<void> {
@@ -249,6 +261,19 @@ export class DoorStartWatcher {
    * @param why 触发来源，只用于日志（「自动解锁」/「手动解锁」）
    */
   static arm(why: string): void {
+  static arm(why: string): void {
+    // ★ 3.06.94（对齐安卓 3.26.262）：解锁上电开着 → 解锁成功**直接**按上电方式发一次
+    //   （不等拉门）；上电=只走云端启动、开空调=只走蓝牙 0x03 —— 与安卓口径一致。
+    if (DoorStartWatcher.enabledUnlock()) {
+      const cmdU: string = DoorStartWatcher.cmd();
+      const fnU: ((cmd: string, lock: string) => void) | null = DoorStartWatcher.onFire;
+      if (fnU !== null) {
+        fnU(cmdU, cmdU === 'power' ? 'cloud' : 'ble');
+        Logger.add('[解锁上电] ' + why + ' → 发' + DoorStartWatcher.cmdCn(cmdU) +
+          '（' + (cmdU === 'power' ? '只走云端' : '只走蓝牙 0x03') + '）');
+      }
+      return;
+    }
     if (!DoorStartWatcher.enabled()) return;
     // ★★★ 2026-11-09 夜（用户：「媒体蓝牙一断开，说明人正在下车。现在断开后 10 秒内
     //   不再自动解锁、也不再布防『拉门上电』，避免下车拉车门被当成上车，

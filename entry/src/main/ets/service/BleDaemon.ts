@@ -1167,6 +1167,20 @@ class BleDaemonImpl {
       Logger.add('[拉门上电] ' + nameCn + ' 未执行（判据作废）：' + text);
       this.notifyResult(false, '拉门·' + nameCn + ' 未执行', text);
     };
+    // ★ 3.06.94（对齐安卓 3.26.262）：上电方式=开空调时，刹车上电改派到这里
+    //   （蓝牙 0x03，失败不转云端 —— 与拉门/解锁那条同口径）。
+    MicroSwitch.onAcAlternative = (): void => {
+      this.runAction('acOn', '自动·刹车', (o: ControlOutcome): void => {
+        if (!o.ok) {
+          Logger.add('[刹车上电] 开空调 未执行：' + o.detail);
+          this.notifyResult(false, '刹车·开空调 未执行', o.detail);
+        } else {
+          Logger.add('[刹车上电] 开空调 ✓ ' + o.detail);
+        }
+      }).catch((e: Error): void => {
+        Logger.add('[刹车上电] 开空调 异常：' + e.message);
+      });
+    };
     DoorStartWatcher.onFire = (cmd: string, lock: string): void => {
       const act: CarAction = cmd === 'ac_on' ? 'acOn' : 'start';
       const nameCn: string = cmd === 'ac_on' ? '开空调' : '上电';

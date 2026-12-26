@@ -78,6 +78,8 @@ export class MicroSwitch {
   static readonly CMD_CHANNEL_OUT = 0x43;
   /** ★ 2026-11-25 用户点名：「加入刹车上电选项，指令发送 0xfa」。不是 0x02，别"顺手统一"。 */
   static readonly CMD_BRAKE_POWER = 0xfa;
+  /** ★ 3.06.94：上电方式=开空调时由 BleDaemon 注入（runAction acOn，只走蓝牙）。 */
+  static onAcAlternative: (() => void) | null = null;
 
   // ── 时序（安卓设置页/日志实录）──────────────────────────────────────
   /** 遥控通道保活 2 分钟，到点发 0x43 退出。 */
@@ -1036,6 +1038,20 @@ export class MicroSwitch {
       return;
     }
     MicroSwitch.brakeMuteUntil = now + 20000;
+    // ★ 3.06.94（对齐安卓 3.26.262）：刹车上电共用同一个「上电方式」二选一 ——
+    //   开空调档走注入的 acOn 链（蓝牙 0x03），不上电档维持本工程用户点名的 0xFA
+    //   （2026-11-25 口径：不是 0x02，别"顺手统一"—— 3.26.262 统一的是方式选择，
+    //   没有要求改 0xFA 这条本车实测标定的上电位）。
+    if (Preferences.get('door_start_cmd', 'power') === 'ac_on') {
+      const fn: (() => void) | null = MicroSwitch.onAcAlternative;
+      if (fn !== null) {
+        Logger.add('[刹车上电] 上电方式=开空调 → 改发蓝牙 0x03（0xFA 本次不发）');
+        fn();
+      } else {
+        Logger.add('[刹车上电] 上电方式=开空调，但 acOn 链未注入 → 本次不发');
+      }
+      return;
+    }
     Logger.add('[刹车上电] ★ 刹车踩下（' + src + '）→ 发 0xFA 上电'
       + '｜信号 ' + MicroSwitch.rssiText());
     MicroSwitch.sendCode(MicroSwitch.CMD_BRAKE_POWER).then((r: string): void => {
