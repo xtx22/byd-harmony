@@ -17,7 +17,7 @@ import { http } from '@kit.NetworkKit';
 import { CarController, ControlResult } from './CarController';
 import { CarAction, CommandSpec, findCommand, commandLabel } from './CarCommands';
 import { CloudCmdQueue, QueueResult } from './CloudCmdQueue';
-import { CarStatus, emptyStatus, UNKNOWN, YES, NO, SENTINEL_FILTER, dataTimeMs } from '../model/CarStatus';
+import { CarStatus, emptyStatus, UNKNOWN, YES, NO, SENTINEL_FILTER, dataTimeMs, isFuelFake } from '../model/CarStatus';
 import { ProximityConfig } from '../proximity/ProximityConfig';
 import { Frame3dProbe } from '../proximity/Frame3dProbe';
 import { Preferences, KEYS } from '../common/Preferences';
@@ -202,6 +202,22 @@ function parseRealtime(text: string, hvacText: string, prev: CarStatus | null): 
   // —— 数值类：油量 / 燃油续航 / HEV 里程 / 车速 / 能耗 ——
   s.fuelPercent = pickNum(dm, ['oilPercent', 'oil_percent', 'fuel_level']);
   s.fuelRangeKm = pickNum(dm, ['oilEndurance', 'oil_endurance', 'fuel_range']);
+  // ★ 3.06.94（对齐安卓 3.26.260 ★★★）：0% 油量 + 正燃油续航 = 云端占位假值，
+  //   不能当真值继续走缓存链（会把上次真油量削成 0 且再也回不去）—— 本帧直接归未知，
+  //   由 AppStore 快照补齐沿用上次的真值；燃油续航仍按上报值保留。
+  if (isFuelFake(s)) {
+    s.fuelPercent = -1;
+  }
+  // ★ 3.06.94（对齐安卓 3.26.260）：能源类型 / 油量口径在场标记（isFuelCar/isPureEv 判据源）。
+  //   oil_known 照安卓语义 = 本帧带过 oilPercent/oilEndurance 任一字段（哪怕值是 0）。
+  const etRaw: Object | undefined = dm.get('energyType');
+  let et: string = (etRaw === undefined || etRaw === null) ? '' : String(etRaw);
+  if (et !== '0' && et !== '1' && et !== '2') {
+    et = cachedEnergyType();
+  }
+  s.energyType = et;
+  s.oilKnown = (dm.has('oilPercent') || dm.has('oil_percent') || dm.has('fuel_level') ||
+    dm.has('oilEndurance') || dm.has('oil_endurance') || dm.has('fuel_range')) ? YES : UNKNOWN;
   s.hevMileageKm = pickNum(dm, ['hevMileage']);
   s.speedKmh = pickNum(dm, ['vehicleSpeed', 'speed', 'carSpeed']);
   // ★ 2026-11-07（用户：「将平均能耗数据显示与安卓版对齐」）：

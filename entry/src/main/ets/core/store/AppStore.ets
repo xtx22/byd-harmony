@@ -428,6 +428,8 @@ export class AppStore {
     if (src.charging >= 0 && (!onlyMissing || dst.charging < 0)) { dst.charging = src.charging; n++; }
     if (src.chargeGun >= 0 && (!onlyMissing || dst.chargeGun < 0)) { dst.chargeGun = src.chargeGun; n++; }
     if (src.online >= 0 && (!onlyMissing || dst.online < 0)) { dst.online = src.online; n++; }
+    // ★ 3.06.94（对齐安卓 3.26.260）：oil_known 三态同样并入（0 才是"确证不上报"）。
+    if (src.oilKnown >= 0 && (!onlyMissing || dst.oilKnown < 0)) { dst.oilKnown = src.oilKnown; n++; }
     if (src.winKnownN >= 0 && (!onlyMissing || dst.winKnownN < 0)) { dst.winKnownN = src.winKnownN; n++; }
     if (src.winOpenN >= 0 && (!onlyMissing || dst.winOpenN < 0)) { dst.winOpenN = src.winOpenN; n++; }
     // 字符串（能耗原始串 / 充电分档 / 充电提示）
@@ -439,6 +441,11 @@ export class AppStore {
     }
     if (AppStore.hasText(src.chargeTip) && (!onlyMissing || !AppStore.hasText(dst.chargeTip))) {
       dst.chargeTip = src.chargeTip; n++;
+    }
+    // ★ 3.06.94（对齐安卓 3.26.260）：能源类型是慢变属性，帧里缺了就沿用上帧，
+    //   避免单帧不带 energyType 时首页燃油/纯电分流来回闪。
+    if (AppStore.hasText(src.energyType) && (!onlyMissing || !AppStore.hasText(dst.energyType))) {
+      dst.energyType = src.energyType; n++;
     }
     // 车端采集时刻：只有拿到非 0 才搬（0 表示"这次没给"，别把旧的清掉）
     if (src.dataTime > 0 && (!onlyMissing || dst.dataTime <= 0)) { dst.dataTime = src.dataTime; n++; }
@@ -657,8 +664,9 @@ export class AppStore {
    * 文字末端与下方卡片右边源对齐」）。
    *
    *   返回 **空串 = 不在充电**（调用处直接不渲染，断开充电即自动消失）；
-   *   只在 `charging === 1`（真在充电）时出字 —— 与胶囊「充电中」同一口径，
-   *   插枪未充（chargePhase='gun'）/ 未知一律不显示，避免「没在充却报功率」。
+   *   只在 `charging === 1`（真在充电）时出字带功率 —— 与胶囊「充电中」同一口径，
+   *   避免「没在充却报功率」。★ 3.06.94（对齐安卓 3.26.228）：插枪未充不再沉默，
+   *   出「已插枪（未充电）」纯文字（不带功率），未知档仍不显示。
    *
    *   数据来源：chargeRate（云端 rate，整数 kW）+ chargeLeftMin（云端
    *   remainingHours/remainingMinutes 换算出的分钟）。两者都缺时退化成「充电中」，
@@ -673,6 +681,12 @@ export class AppStore {
   chargeText(): string {
     const s: CarStatus = this.status;
     if (s.charging !== 1) {
+      // ★ 3.06.94（对齐安卓 3.26.228）：3.15.52 把「插枪未充」并进「未充电」后
+      //   枪插没插看不出来 —— 非充电态也单独报枪位。只出文字，绝不带功率
+      //   （保持本函数「没在充不报功率」的既有口径）。
+      if (s.chargePhase === 'gun' || (s.charging !== 1 && s.chargeGun === 1)) {
+        return '已插枪（未充电）';
+      }
       return '';
     }
     let time: string = '';

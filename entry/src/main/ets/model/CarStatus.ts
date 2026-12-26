@@ -51,6 +51,19 @@ export interface CarStatus {
   fuelRangeKm: number;   // 燃油续航 km
   odometerKm: number;    // 总里程 km
   hevMileageKm: number;  // HEV 里程 km
+  /**
+   * ★ 3.06.94（对齐安卓 3.26.260）：云端能源类型。
+   *   '0' 纯电 ｜ '1' 燃油 ｜ '2' 混动 ｜ '' 未上报。
+   *   安卓同名字段 `energyType`（isFuelCar/isPureEv 的第一判据），
+   *   缺失时由 isPureEv 走字段兜底 —— 不许臆造默认值。
+   */
+  energyType: string;
+  /**
+   * ★ 3.06.94（对齐安卓 3.26.260）：本帧云端**是否上报过油量口径字段**
+   *   （oilPercent / oilEndurance 任一在场即 1）。对应安卓 `oil_known`，
+   *   仅在 energyType 缺失时作 isPureEv 的兜底判据。-1 = 未知。
+   */
+  oilKnown: number;
   speedKmh: number;      // 车速 km/h
   /**
    * ★ 2026-10-20（用户：「车辆行驶状态刷新不及时，停车后因为车辆显示行驶状态，
@@ -147,6 +160,8 @@ export function emptyStatus(): CarStatus {
     fuelRangeKm: -1,
     odometerKm: -1,
     hevMileageKm: -1,
+    energyType: '',
+    oilKnown: UNKNOWN,
     speedKmh: -1,
     movingAt: 0,
     consume: -1,
@@ -268,10 +283,58 @@ export interface Metric {
 }
 
 export function heroMetrics(s: CarStatus): Metric[] {
-  return [
+  const all: Metric[] = [
     { val: numOr(s.battery, ''), key: '电量', unit: s.battery < 0 ? '' : '%' },
     { val: numOr(s.rangeKm, ''), key: '纯电续航', unit: s.rangeKm < 0 ? '' : 'km' },
     { val: numOr(s.fuelPercent, ''), key: '油量', unit: s.fuelPercent < 0 ? '' : '%' },
     { val: numOr(s.fuelRangeKm, ''), key: '燃油续航', unit: s.fuelRangeKm < 0 ? '' : 'km' },
   ];
+  // ★ 3.06.94（对齐安卓 3.26.260）：燃油车 hero 隐藏电量/纯电续航两枚（安卓
+  //   _hmBatteryItem/_hmEvRangeItem display:none）；纯电对称隐藏油量/燃油续航
+  //   （energyType 确证 '0' 才对称处理，未知能源不动，保持原样显示）。
+  const t: string = energyTypeOf(s);
+  return all.filter((m: Metric): boolean => {
+    if (t === '1') { return m.key !== '电量' && m.key !== '纯电续航'; }
+    if (t === '0') { return m.key !== '油量' && m.key !== '燃油续航'; }
+    return true;
+  });
+}
+
+/**
+ * ★ 3.06.94（对齐安卓 3.26.260）：能源类型统一出口。
+ * 云端 energyType 有效值 '0'纯电/'1'燃油/'2'混动 直接用；缺失返回 ''，
+ * 由 isPureEv 走字段兜底（同安卓 energyTypeOf）。
+ */
+export function energyTypeOf(s: CarStatus): string {
+  const t: string = s.energyType;
+  return (t === '0' || t === '1' || t === '2') ? t : '';
+}
+
+/** 燃油车（★ 3.06.94 对齐安卓 3.26.260）：首页隐藏电量/纯电续航/纯电/HEV 里程，「能耗」改称「油耗」。 */
+export function isFuelCar(s: CarStatus): boolean {
+  return energyTypeOf(s) === '1';
+}
+
+/** 纯电（★ 3.06.94 对齐安卓 3.26.260）：energyType 缺失时按「无油数据且无 HEV 里程」兜底。 */
+export function isPureEv(s: CarStatus): boolean {
+  const t: string = energyTypeOf(s);
+  if (t === '0') {
+    return true;
+  }
+  if (t === '1' || t === '2') {
+    return false;
+  }
+  if (s.oilKnown === YES) {
+    return false;
+  }
+  const hasFuel: boolean = s.fuelPercent > 0 || s.fuelRangeKm > 0;
+  return !hasFuel && !(s.hevMileageKm > 0);
+}
+
+/**
+ * ★ 3.06.94（对齐安卓 3.26.260 ★★★）：0% 油量 + 正燃油续航 不可能是真值
+ * （云端未上报油量的占位帧），不得写进缓存覆盖上次真值 —— 解析层直接归未知。
+ */
+export function isFuelFake(s: CarStatus): boolean {
+  return s.fuelPercent === 0 && s.fuelRangeKm > 0;
 }

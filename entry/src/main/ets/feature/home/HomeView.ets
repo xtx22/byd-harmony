@@ -5,7 +5,7 @@ import { store } from '../../core/store/AppStore';
 import { CommandBus } from '../../core/command/CommandBus';
 import { CarAction, commandLabel } from '../../controller/CarCommands';
 import { ControlOutcome } from '../../service/BleDaemon';
-import { Metric, YES } from '../../model/CarStatus';
+import { Metric, YES, isFuelCar, isPureEv } from '../../model/CarStatus';
 import { Router, Routes } from '../../app/Router';
 import { Preferences } from '../../common/Preferences';
 import { SoundPlayer } from '../../common/SoundPlayer';
@@ -587,9 +587,11 @@ export struct HomeView {
           .fontColor(theme.p.textDim)
         Blank()
         if (store.chargeText().length > 0) {
+          // ★ 3.06.94（对齐安卓 3.26.228）：「已插枪（未充电）」是提示态不是充电态，
+          //   用 warn 色与「正在充电」的绿区分（安卓同口径 chgCls='warn'）。
           Text(store.chargeText())
             .fontSize(11.5)
-            .fontColor(theme.p.ok)
+            .fontColor(store.status.charging === 1 ? theme.p.ok : theme.p.warn)
             .maxLines(1)
             .textOverflow({ overflow: TextOverflow.Ellipsis })
         }
@@ -865,9 +867,14 @@ export struct HomeView {
       //   设置为半透明显示」）：四项数据做成卡片底部半透明玻璃横条
       //   （背景 25% 透明深色 + 顶部 1vp 分隔线，透出车模下半部），
       //   数据仍走 metricBlock 现取 store，@Trace 响应式刷新。
+      // ★ 3.06.94（对齐安卓 3.26.260）：燃油车没有电量/纯电续航语义（云端这两项是
+      //   占位值）—— 底部数据条隐藏前两格，只剩油量 / 燃油续航（安卓同样隐藏
+      //   _hmBatteryItem / _hmEvRangeItem）。
       Row() {
-        this.metricBlock(0, '电量', false)
-        this.metricBlock(1, '纯电续航', false)
+        if (!isFuelCar(store.status)) {
+          this.metricBlock(0, '电量', false)
+          this.metricBlock(1, '纯电续航', false)
+        }
         this.metricBlock(2, '油量', false)
         this.metricBlock(3, '燃油续航', false)
       }
@@ -1507,9 +1514,16 @@ export struct HomeView {
         //   原先 kmIntText(this.evKm()) 等算好字符串**按值传给 @Builder**——V2 值参数
         //   非响应式，页面创建时是 -- 就永远 --（fix94 蓝牙三列同款 bug）。改为只传
         //   常量列号，mileCell 内部经 mileVal() 现读 store，云端帧到达即刷新。
+        // ★ 3.06.94（对齐安卓 3.26.260 ★★★）：燃油车没有混动/纯电里程语义
+        //   （云端 hevMileage 恒 0），「总里程 − HEV」会把全程算成纯电 —— 燃油车
+        //   只留「总里程」一格，不做假差值；纯电车型同样隐藏 HEV 里程。
         this.mileCell('总里程', 0, 'km')
-        this.mileCell('纯电里程', 1, 'km')
-        this.mileCell('HEV 里程', 2, 'km')
+        if (!isFuelCar(store.status)) {
+          this.mileCell('纯电里程', 1, 'km')
+          if (!isPureEv(store.status)) {
+            this.mileCell('HEV 里程', 2, 'km')
+          }
+        }
       }
       .width('100%')
       .alignItems(VerticalAlign.Top)
@@ -1536,7 +1550,7 @@ export struct HomeView {
   energyCard() {
     Column({ space: SP.s }) {
       Row() {
-        Text('能耗与今日')
+        Text(isFuelCar(store.status) ? '油耗与今日' : '能耗与今日')
           .fontSize(FS.sub)
           .fontColor(theme.p.textSub)
         Blank()
@@ -1558,7 +1572,8 @@ export struct HomeView {
         //   20pt 时实测要 251vp（单位已改 9pt 小字后约 170vp，塞得下，但列宽仍按
         //   最短串留余量：云端格式不受我们控制）。66% 多给 8vp，且对齐误差为 0。
         Column() {
-          this.energyCell('平均能耗', 0, '')
+          // ★ 3.06.94（对齐安卓 3.26.260）：燃油车这一行是「油耗」（L/100km），不是泛称「能耗」。
+          this.energyCell(isFuelCar(store.status) ? '平均油耗' : '平均能耗', 0, '')
         }
         .width('66%')
         .alignItems(HorizontalAlign.Start)
