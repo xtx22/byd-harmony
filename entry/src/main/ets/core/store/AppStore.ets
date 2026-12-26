@@ -428,6 +428,13 @@ export class AppStore {
     if (src.charging >= 0 && (!onlyMissing || dst.charging < 0)) { dst.charging = src.charging; n++; }
     if (src.chargeGun >= 0 && (!onlyMissing || dst.chargeGun < 0)) { dst.chargeGun = src.chargeGun; n++; }
     if (src.online >= 0 && (!onlyMissing || dst.online < 0)) { dst.online = src.online; n++; }
+    // ★ 3.06.94（对齐安卓 3.26.293）：风向/座椅/方向盘回读并入快照（哨兵见字段注释：
+    //   seat_* / ac_wind_mode 用 -1，sw_heat 用 -2 —— 都只在"本帧有效值"时才搬运）。
+    if (src.acWindMode >= 0 && (!onlyMissing || dst.acWindMode < 0)) { dst.acWindMode = src.acWindMode; n++; }
+    if (src.seatHeat >= 0 && (!onlyMissing || dst.seatHeat < 0)) { dst.seatHeat = src.seatHeat; n++; }
+    if (src.seatVent >= 0 && (!onlyMissing || dst.seatVent < 0)) { dst.seatVent = src.seatVent; n++; }
+    if (src.swHeat >= -1 && (!onlyMissing || dst.swHeat < -1)) { dst.swHeat = src.swHeat; n++; }
+    if (src.seatType >= 0 && (!onlyMissing || dst.seatType < 0)) { dst.seatType = src.seatType; n++; }
     // ★ 3.06.94（对齐安卓 3.26.260）：oil_known 三态同样并入（0 才是"确证不上报"）。
     if (src.oilKnown >= 0 && (!onlyMissing || dst.oilKnown < 0)) { dst.oilKnown = src.oilKnown; n++; }
     if (src.winKnownN >= 0 && (!onlyMissing || dst.winKnownN < 0)) { dst.winKnownN = src.winKnownN; n++; }

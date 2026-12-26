@@ -17,9 +17,17 @@
 
 自检：全部改动文件括号/花括号配对与基线同构；新导出符号均有定义、引用处均已导入；无 ble/proximity/cpp 目录改动（本批约束）。行为未经真机验证，标注**未实测**。
 
+## B2 空调窗（本批完成）
+
+- **风向显示/选择（对齐安卓 3.26.293）**：CarStatus 新增 `acWindMode/seatHeat/seatVent/swHeat/seatType` 回读字段 + `AC_WIND_CN/windText/seatLevelText/swHeatText` 表；CloudController 解析 getStatusNow 报文（键名 snake/camel 双候选，**未实测**本车是否带键，拿不到一律「未上报」，sw_heat 真值可为 -1=开，哨兵改用 -2，新增带符号 pickSigned）；AppStore.copyFields 并入快照回填。
+- **OPENAIR 完整参数包**：`BydAccount.buildAcParamsJson` 新增 windMode 可选位（仅 1~6 带、字符串值、字母序在 timeSpan 之后，与安卓同口径）。ClimatePage：风向数值位可点 → bindSheet 六档选择（0 关闭不提供手选）；空调未跑时只做本地挂起选择（「随立即开启一起下发」），运行中改向整包 OPENAIR 下发；乐观高亮 TTL 30s、失败回退（安卓 9475 行口径）。
+- **极小板钮（对齐安卓 3.26.293 AC_MINI）**：状态窗下方新增三行——座椅加热/通风（关·低·高）、方向盘加热（开·关）；能力判定照安卓（seat_type=0 无此功能 / 缺失未上报；sw_heat 0=无此功能、3=未上报；airDefrost 实测非前除霜状态，**不做前除霜格**）；下发走新增指令 `seatClimate`→VENTILATIONHEATING（CarCommands 加行，cloudCmd 逐字照抄安卓 CMDS），参数 `buildSeatParamsJson` 整包、默认值逐字照抄 Kotlin seatParams 3.22.04/3.26.145 定案（加热缺省 3=关、通风/其余缺省 0=不参与、三排四路补 0、chairType 主驾 '1'）；pending 中不可重复点、失败回退。
+- **预约备车只留定时（293）**：鸿蒙工程无「立即备车」页签（grep 无备车 UI），本项**不适用**，无需删改。
+
+自检：改动文件括号差与基线一致；CarAction 联合类型已扩展，CommandSpec 表、commandLabel 自动生效；controlParamsMap 携带通道为通用逻辑（非空调专用），seatClimate 无需额外接线。蓝牙/云端行为**未实测**。
+
 ## 待办
 
-- B2 空调窗（风向 windMode / 四项极小板钮 / 定时备车精简）
 - B3 设置与联动（cfmAsk / 上电方式统一）
 - B4 云端行程与能耗页
 - B5 高德 key + 逆地理、诊断包上传钩子

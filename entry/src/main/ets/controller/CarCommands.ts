@@ -9,7 +9,7 @@ import { BydBleConstants } from '../ble/BydBleConstants';
  */
 export type CarAction =
   'unlock' | 'lock' | 'trunk' | 'trunkClose' | 'window' | 'airVent' | 'flash' | 'find' |
-  'start' | 'stall' | 'acOn' | 'acOff' | 'bookingAir';
+  'start' | 'stall' | 'acOn' | 'acOff' | 'bookingAir' | 'seatClimate';
 
 export interface CommandSpec {
   action: CarAction;
@@ -138,6 +138,15 @@ export const COMMANDS: CommandSpec[] = [
     //   BLE 码 0（未标定）→ ControlChannel 自动走云端 ✓
     action: 'bookingAir', label: '预约空调', cloudCmd: 'BOOKINGAIR', functionNo: '',
     bleCmd: 0, needPin: false, risky: false,
+  },
+  {
+    // ★ 3.06.94（对齐安卓 3.26.293 / CMDS "seat_climate" to "VENTILATIONHEATING"）：
+    //   座椅加热/通风、方向盘加热整条走云端整包（参数由空调页经
+    //   BydAccount.setPendingControlParams(buildSeatParamsJson(...)) 一次性传入）。
+    //   指令码来自安卓 296 已标定口径；本车回读键是否在场 **未实测**，
+    //   失败如实回台账，不假装成功。BLE 无此路（DK 帧只有一个指令字节）。
+    action: 'seatClimate', label: '座椅空调', cloudCmd: 'VENTILATIONHEATING',
+    functionNo: '', bleCmd: 0, needPin: false, risky: false,
   },
 ];
 

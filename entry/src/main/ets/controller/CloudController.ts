@@ -371,6 +371,16 @@ function parseRealtime(text: string, hvacText: string, prev: CarStatus | null): 
       if (ac >= 0) s.acOn = ac === 2 ? YES : NO;
       // 设定温度只认 main_setting_temp_new（真键），拿不到就 -1，不拿 mainSettingTemp 顶
       s.acSetTemp = saneTemp(pickNum(hm, ['main_setting_temp_new', 'mainSettingTempNew', 'main_setting_temp']));
+      // ★ 3.06.94（对齐安卓 3.26.293）：风向 + 座椅/方向盘回读（极小板钮的能力与状态源）。
+      //   键名候选照安卓 BydLocal 的 snake/camel 双口径；本车是否真带这些键 **未实测**，
+      //   拿不到一律 -1（界面「未上报」），不许拿 0 冒充「关」。
+      s.acWindMode = pickNum(hm, ['ac_wind_mode', 'acWindMode', 'windMode', 'wind_mode']);
+      s.seatHeat = pickNum(hm, ['seat_heat', 'seatHeat', 'mainSeatHeat']);
+      s.seatVent = pickNum(hm, ['seat_vent', 'seatVent', 'mainSeatVentilation']);
+      // ⚠ sw_heat 真值可为 -1（=开，安卓 SW_HEAT_CN），不能用只收非负数的 pickNum：
+      //   这里用带符号读取，缺失记 -2（-1 已被真实档位占用）。
+      s.swHeat = pickSigned(hm, ['sw_heat', 'swHeat', 'steeringWheelHeatState']);
+      s.seatType = pickNum(hm, ['seat_type', 'seatType']);
       s.inCarTemp = saneTemp(pickNum(hm, ['tempInCar', 'temp_in_car']));
       s.outCarTemp = saneTemp(pickNum(hm, ['tempOutCar', 'temp_out_car']));
     }
@@ -578,6 +588,50 @@ function scanDeepStr(text: string, keys: string[]): string {
     return '';
   }
   return hit;
+}
+
+/**
+ * ★ 3.06.94（对齐安卓 3.26.260）：车辆档案缓存里的能源类型（'0'纯电/'1'燃油/'2'混动，''=未知）。
+ *
+ * 安卓的 `brief.energyType` 来自**云端车辆列表**（BydLocal.kt:1645：车辆列表值，缺失再退
+ * `CredentialManager.get("car_energy_type")`），vehicleRealTime 报文本身**不带**这个键；
+ * 鸿蒙的对应来源是扫码授权时落盘的 `veh_basic`（键名 energy_type，写方见 BydKeyAuth.save /
+ * WatchCloudHm.saveBasic，与安卓 WatchQrService.kt:742 `p("energy_type", …)` 同名同源）。
+ * ⚠ 只认 '0'/'1'/'2' 三个合法值，其余一律当未知（宁缺毋滥，不臆造）。
+ */
+function cachedEnergyType(): string {
+  const js: string = Preferences.scanGet('veh_basic');
+  if (js.length === 0) return '';
+  let hit: string = '';
+  try {
+    JSON.parse(js, (k: string, v: Object) => {
+      if (hit.length === 0 && (k === 'energy_type' || k === 'energyType') && v !== null) {
+        const s: string = String(v);
+        if (s === '0' || s === '1' || s === '2') hit = s;
+      }
+      return v;
+    });
+  } catch (e) {
+    return '';
+  }
+  return hit;
+}
+
+/**
+ * ★ 3.06.94（对齐安卓 3.26.293）：带符号版 pickNum —— sw_heat 真值可以是 -1（开），
+ * pickNum 只收非负数会把它吞成"未上报"。取第一个**在场且可解析**的数字（含负），
+ * 全部缺失才返回 -2（-1 已被真实档位占用，见 CarStatus.swHeat 注释）。
+ */
+function pickSigned(m: Map<string, Object>, keys: string[]): number {
+  for (const k of keys) {
+    const v: Object | undefined = m.get(k);
+    if (v === undefined || v === null) continue;
+    if (typeof v === 'number' || typeof v === 'string' || typeof v === 'boolean') {
+      const n: number = Number(v);
+      if (isFinite(n)) return Math.trunc(n);
+    }
+  }
+  return -2;
 }
 
 /** 按候选键顺序取第一个能解析成数字的值（照安卓 brief() 的 g(vararg ks)）。 */

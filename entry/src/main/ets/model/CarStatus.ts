@@ -102,6 +102,23 @@ export interface CarStatus {
   inCarTemp: number;     // 座舱温度 ℃
   outCarTemp: number;    // 车外温度 ℃
   acSetTemp: number;     // 空调设定温度 ℃
+  /**
+   * ★ 3.06.94（对齐安卓 3.26.293）：官方风向档 windMode。
+   *   0 关闭 / 1 吹脸 / 2 吹脸+吹脚 / 3 吹脚 / 4 吹脚+除霜 / 5 前除霜 / 6 三向全开。
+   *   -1 = 未上报。安卓 brief 键 `ac_wind_mode`（getStatusNow 报文）。
+   */
+  acWindMode: number;
+  /**
+   * ★ 3.06.94（对齐安卓 3.26.293）：座椅/方向盘状态回读（与指令档位方向相反！）。
+   *   seat_heat / seat_vent：1=关 2=低 3=高；sw_heat：0=无此功能 1=关 -1/2=开 3=未上报。
+   *   seat_* 缺省 -1 = 未上报（真值没有负数，可安全当哨兵）；
+   *   ⚠ sw_heat 真值可为 -1（开），哨兵改用 **-2 = 未上报**（swHeatText 已按此口径）。
+   */
+  seatHeat: number;
+  seatVent: number;
+  swHeat: number;
+  /** ★ 3.06.94：能力位 —— 官方回读 seat_type>0 才有座椅空调功能（安卓极小板钮判据）。 */
+  seatType: number;
   coolantTemp: number;   // 冷却液温度 ℃
   // —— 胎压 kPa（4 轮，-1 = 未取到）——
   tireFL: number;
@@ -169,6 +186,11 @@ export function emptyStatus(): CarStatus {
     inCarTemp: -1,
     outCarTemp: -1,
     acSetTemp: -1,
+    acWindMode: -1,
+    seatHeat: -1,
+    seatVent: -1,
+    swHeat: -2,
+    seatType: -1,
     coolantTemp: -1,
     tireFL: -1,
     tireFR: -1,
@@ -337,4 +359,31 @@ export function isPureEv(s: CarStatus): boolean {
  */
 export function isFuelFake(s: CarStatus): boolean {
   return s.fuelPercent === 0 && s.fuelRangeKm > 0;
+}
+
+/**
+ * ★ 3.06.94（对齐安卓 3.26.293）：风向显示/选择共用同一张表。
+ * 官方 windMode 0~5，6=实车「三向全开」（安卓 AC_WIND_CN 原表）。
+ */
+export const AC_WIND_CN: string[] = ['关闭', '吹脸', '吹脸+吹脚', '吹脚', '吹脚+除霜', '前除霜', '三向全开'];
+
+/** 风向文案；-1/越界 = 未上报 '--'。 */
+export function windText(v: number): string {
+  return (v >= 0 && v < AC_WIND_CN.length) ? AC_WIND_CN[v] : '--';
+}
+
+/** 座椅加热/通风回读文案（1=关 2=低 3=高，其余未上报）。★ 3.06.94 对齐安卓 3.26.293。 */
+export function seatLevelText(v: number): string {
+  if (v === 1) return '关';
+  if (v === 2) return '低';
+  if (v === 3) return '高';
+  return '未上报';
+}
+
+/** 方向盘加热回读文案（0=无此功能 / 1=关 / -1、2=开 / 3 或缺失=未上报）。★ 3.06.94 对齐安卓 SW_HEAT_CN。 */
+export function swHeatText(v: number): string {
+  if (v === 0) return '无此功能';
+  if (v === 1) return '关';
+  if (v === -1 || v === 2) return '开';
+  return '未上报';
 }

@@ -1959,18 +1959,47 @@ export class BydAccount {
    * （安卓 `params.toSortedMap()` 的顺序 —— 官方云按此校验，顺序错会判报文非法。）
    */
   static buildAcParamsJson(tempC: number, minutes: number, remoteMode: number,
-                           cycleMode: number, bookingTimeSec: number): string {
+                           cycleMode: number, bookingTimeSec: number,
+                           windMode: number = 0): string {
     const t: number = Math.min(33, Math.max(17, Math.round(tempC)));
     const scale: number = Math.min(17, Math.max(1, t - 16));
     const m: number = Math.min(60, Math.max(1, Math.round(minutes)));
     const cyc: number = (cycleMode === 1 || cycleMode === 2) ? cycleMode : 2;
     let s: string = '{"copilotSettingTemp":' + scale + ',"cycleMode":' + cyc
       + ',"mainSettingTemp":' + scale
-      + ',"remoteMode":' + remoteMode + ',"timeSpan":' + m + '}';
+      + ',"remoteMode":' + remoteMode + ',"timeSpan":' + m;
+    // ★ 3.06.94（对齐安卓 3.26.293）：风向并进同一个 OPENAIR 完整参数包。
+    //   windMode 仅 1~6 带（0/未知不带，安卓同口径）；键字母序插位：timeSpan < windMode。
+    if (windMode >= 1 && windMode <= 6) {
+      s += ',"windMode":"' + windMode + '"';
+    }
+    s += '}';
     if (bookingTimeSec > 0) {
       s = '{"bookingTime":' + bookingTimeSec + ',' + s.substring(1);
     }
     return s;
+  }
+
+  /**
+   * ★ 3.06.94（对齐安卓 3.26.293 / Kotlin BydCar.seatParams）：座椅空调
+   * （VENTILATIONHEATING）的**整包参数**——官方云要求所有座位字段一次带全，
+   * 漏一路判非法。档位语义与回读**相反**：0=这一路不参与 / 1=高 / 2=低 / 3=关。
+   *
+   * 默认值逐字照抄安卓 3.22.04 定案：加热通道缺省 3（去关它）、通风/其他缺省 0
+   * （别动它）——3 和 0 不是同义词，发错会顺手改掉用户没要求的东西。
+   * 键序照 Kotlin LinkedHashMap 插入序（官方云对该指令不校验字母序，校验的是完整性）。
+   */
+  static buildSeatParamsJson(mainHeat: number, mainVent: number,
+                             chairType: string, swHeat: number = 0): string {
+    return '{"mainHeat":' + mainHeat +
+      ',"mainVentilation":' + mainVent +
+      ',"copilotHeat":0,"copilotVentilation":0' +
+      ',"lrSeatHeatState":0,"lrSeatVentilationState":0' +
+      ',"rrSeatHeatState":0,"rrSeatVentilationState":0' +
+      ',"lrThreeRowSeatHeatState":0,"lrThreeRowSeatVentilationState":0' +
+      ',"rrThreeRowSeatHeatState":0,"rrThreeRowSeatVentilationState":0' +
+      ',"steeringWheelHeatState":' + swHeat +
+      ',"chairType":"' + chairType + '"}';
   }
 
   /**
