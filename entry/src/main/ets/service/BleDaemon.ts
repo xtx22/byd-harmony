@@ -1713,7 +1713,7 @@ class BleDaemonImpl {
       const info: wantAgent.WantAgentInfo = {
         wants: [
           {
-            bundleName: 'com.tang.car.hmos',
+            bundleName: 'com.seal.car.hmos',
             abilityName: 'MainAbility',
           },
         ],
@@ -2233,7 +2233,7 @@ class BleDaemonImpl {
     Logger.add('[长时任务] 暂停已 8 分钟未恢复 → 发提醒通知（窗口约剩 2 分钟）');
     try {
       const info: wantAgent.WantAgentInfo = {
-        wants: [{ bundleName: 'com.tang.car.hmos', abilityName: 'MainAbility' }],
+        wants: [{ bundleName: 'com.seal.car.hmos', abilityName: 'MainAbility' }],
         actionType: wantAgent.OperationType.START_ABILITY,
         requestCode: 0,
         wantAgentFlags: [wantAgent.WantAgentFlags.UPDATE_PRESENT_FLAG]

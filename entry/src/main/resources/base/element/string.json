@@ -1,9 +1,9 @@
 {
   "string": [
-    { "name": "app_name", "value": "唐" },
-    { "name": "module_desc", "value": "比亚迪秦L 控车 App 鸿蒙版" },
-    { "name": "MainAbility_desc", "value": "唐" },
-    { "name": "MainAbility_label", "value": "唐" },
+    { "name": "app_name", "value": "海豹" },
+    { "name": "module_desc", "value": "比亚迪海豹 控车 App 鸿蒙版" },
+    { "name": "MainAbility_desc", "value": "海豹" },
+    { "name": "MainAbility_label", "value": "海豹" },
     { "name": "perm_bt_access", "value": "蓝牙控车与走近解锁需要使用蓝牙，扫描并连接车机" },
     { "name": "perm_location", "value": "系统要求蓝牙扫描必须授权定位权限" },
     { "name": "perm_keep_bg", "value": "后台持续扫描车机信号需要长时后台任务" },

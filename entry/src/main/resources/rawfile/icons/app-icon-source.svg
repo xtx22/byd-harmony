@@ -1,62 +1,37 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
   <defs>
-    <radialGradient id="bg" cx="50%" cy="38%" r="85%">
-      <stop offset="0%" stop-color="#12233F"/>
-      <stop offset="55%" stop-color="#0B1626"/>
-      <stop offset="100%" stop-color="#05090F"/>
-    </radialGradient>
-    <linearGradient id="car" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0%" stop-color="#7DD3FC"/>
-      <stop offset="55%" stop-color="#38BDF8"/>
-      <stop offset="100%" stop-color="#1D4ED8"/>
+    <linearGradient id="wbg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#FDFDFE"/>
+      <stop offset="100%" stop-color="#EFF1F4"/>
     </linearGradient>
-    <linearGradient id="tang" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0%" stop-color="#E0F2FE" stop-opacity="0.98"/>
-      <stop offset="100%" stop-color="#7DD3FC" stop-opacity="0.75"/>
+    <linearGradient id="red" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#FF5A52"/>
+      <stop offset="45%" stop-color="#E01E28"/>
+      <stop offset="100%" stop-color="#B50D16"/>
     </linearGradient>
-    <filter id="glow" x="-40%" y="-40%" width="180%" height="180%">
-      <feGaussianBlur stdDeviation="14" result="b"/>
-      <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+    <linearGradient id="gloss" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.55"/>
+      <stop offset="38%" stop-color="#FFFFFF" stop-opacity="0.10"/>
+      <stop offset="42%" stop-color="#FFFFFF" stop-opacity="0"/>
+      <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0.18"/>
+    </linearGradient>
+    <filter id="sh" x="-20%" y="-20%" width="140%" height="150%">
+      <feDropShadow dx="0" dy="14" stdDeviation="14" flood-color="#7A0A10" flood-opacity="0.35"/>
     </filter>
+    <clipPath id="tc"><text x="512" y="555" font-family="'Yuanti SC','YouYuan',sans-serif" font-size="430" font-weight="800" text-anchor="middle">海豹</text></clipPath>
   </defs>
-  <rect width="1024" height="1024" fill="url(#bg)"/>
-  <!-- 底纹：细网格光环 -->
-  <circle cx="512" cy="470" r="330" fill="none" stroke="#38BDF8" stroke-opacity="0.10" stroke-width="2"/>
-  <circle cx="512" cy="470" r="250" fill="none" stroke="#38BDF8" stroke-opacity="0.14" stroke-width="2"/>
-  <!-- 「唐」字印章底 -->
-  <rect x="302" y="120" width="420" height="420" rx="72" fill="#0F2A4A" fill-opacity="0.85" stroke="#38BDF8" stroke-opacity="0.55" stroke-width="5"/>
-  <text x="512" y="452" font-family="'Songti SC','STSong','Kaiti SC',serif" font-size="330" font-weight="700" text-anchor="middle" fill="url(#tang)">唐</text>
-  <!-- 唐 SUV 侧影（前3/4简化剪影） -->
-  <g filter="url(#glow)">
-    <path d="M150 760
-             C170 742 200 736 236 733
-             L256 650 C270 606 300 582 346 576
-             L540 560 C616 556 678 568 730 592
-             L806 646 C848 668 878 688 896 706
-             L906 736 C912 752 906 766 888 770
-             L840 774
-             A86 86 0 0 0 672 774
-             L392 778
-             A86 86 0 0 0 224 778
-             L172 776 C152 774 142 768 150 760 Z"
-          fill="url(#car)" fill-opacity="0.95"/>
-    <!-- 车窗 -->
-    <path d="M296 646 L324 596 C340 570 366 558 398 556 L524 550 C566 548 604 552 638 562 L612 642 Z"
-          fill="#0B1626" fill-opacity="0.88"/>
-    <!-- 轮毂 -->
-    <circle cx="308" cy="772" r="60" fill="#05090F" stroke="#7DD3FC" stroke-width="10"/>
-    <circle cx="308" cy="772" r="20" fill="#38BDF8"/>
-    <circle cx="756" cy="768" r="60" fill="#05090F" stroke="#7DD3FC" stroke-width="10"/>
-    <circle cx="756" cy="768" r="20" fill="#38BDF8"/>
-    <!-- 前灯刃 -->
-    <path d="M850 690 L896 706 L892 722 L842 710 Z" fill="#E0F2FE"/>
+  <rect width="1024" height="1024" fill="url(#wbg)"/>
+  <!-- 红色立体「海豹」 -->
+  <g filter="url(#sh)">
+    <text x="512" y="562" font-family="'Yuanti SC','YouYuan',sans-serif" font-size="430" font-weight="800" text-anchor="middle" fill="#8E0A11" opacity="0.55">海豹</text>
+    <text x="512" y="555" font-family="'Yuanti SC','YouYuan',sans-serif" font-size="430" font-weight="800" text-anchor="middle" fill="url(#red)">海豹</text>
+    <g clip-path="url(#tc)"><rect x="0" y="60" width="1024" height="520" fill="url(#gloss)"/></g>
   </g>
-  <!-- 蓝牙信号弧 -->
-  <g stroke="#38BDF8" fill="none" stroke-linecap="round" opacity="0.9">
-    <path d="M120 880 A120 120 0 0 1 120 760" stroke-width="12" opacity="0.35"/>
-    <path d="M170 900 A170 170 0 0 1 170 740" stroke-width="12" opacity="0.6"/>
-    <path d="M220 920 A220 220 0 0 1 220 720" stroke-width="12" opacity="0.9"/>
+  <!-- 底部车身线稿（双线轿跑轮廓，海豹是轿车） -->
+  <g fill="none" stroke-linecap="round">
+    <path d="M212 800 C300 794 360 780 430 756 C500 734 570 728 640 738 C710 748 770 770 812 792"
+          stroke="#C9CDD4" stroke-width="9"/>
+    <path d="M240 812 C330 806 392 794 452 776 C520 758 586 754 648 762 C712 772 762 788 800 806"
+          stroke="#DDE1E7" stroke-width="7"/>
   </g>
-  <!-- 地面反光 -->
-  <ellipse cx="512" cy="866" rx="330" ry="20" fill="#38BDF8" fill-opacity="0.12"/>
 </svg>

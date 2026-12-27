@@ -32,7 +32,7 @@ export class VehicleProfile {
   static label(): string {
     return VehicleProfile.isDenza()
       ? '腾势 Z9（RPA 轮换 · 放宽识别）'
-      : '唐 L（真身 / 固定地址）';
+      : '海豹（真身 / 固定地址）';
   }
 
   static set(profile: string): void {

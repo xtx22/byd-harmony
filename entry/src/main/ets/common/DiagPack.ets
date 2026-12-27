@@ -210,7 +210,7 @@ export class DiagPack {
 
   // ── README（对齐安卓那份的口吻）─────────────────────────
   private static readme(stamp: string): string {
-    return '唐L 控车 · 诊断包（' + stamp + '）\n' +
+    return '海豹 控车 · 诊断包（' + stamp + '）\n' +
       '─────────────────────────────────────\n' +
       'diag-' + stamp + '.txt       诊断正文：环境 / 当前车况 / 蓝牙车控码 / 你的设置 / 运行日志\n' +
       'cmd_log-' + stamp + '.csv   操作台账（成功 / 未确认 / 部分完成 / 未执行 / 失败 五态，Excel 直开）\n' +
@@ -235,7 +235,7 @@ export class DiagPack {
 
     sb.push('════════════════════════════════════════════════════════════');
     // 安卓 3.24.43 的 header 变体：`秦L 车机助手 · 诊断包（标题）` —— 括号内接标题
-    sb.push(' 唐L 控车 · 诊断包' + (t.length > 0 ? '（' + t + '）' : ''));
+    sb.push(' 海豹 控车 · 诊断包' + (t.length > 0 ? '（' + t + '）' : ''));
     sb.push('════════════════════════════════════════════════════════════');
     sb.push('');
     sb.push('导出时间 ：' + d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate()) + ' ' +
