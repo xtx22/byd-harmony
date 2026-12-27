@@ -4,8 +4,8 @@
     "vendor": "seal",
     "icon": "$media:app_icon",
     "label": "$string:app_name",
-    "versionCode": 454,
-    "versionName": "3.06.94",
+    "versionCode": 1,
+    "versionName": "1.0.0",
     "buildVersion": "1"
   }
 }

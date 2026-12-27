@@ -209,7 +209,7 @@ export struct SettingsPage {
         return '';
       }
       // ★ 2026-11-11：已带 V/v 就不再叠加（避免哪天 versionName 真被写成 V3.01 时变成 VV3.01）
-      return (name.startsWith('V') || name.startsWith('v')) ? name : 'V' + name;
+      return (name.startsWith('V') || name.startsWith('v')) ? name : 'v' + name;
     } catch (e) {
       return '';
     }
@@ -361,9 +361,9 @@ export struct SettingsPage {
         .fontWeight(FontWeight.Medium)
         .width('100%')
 
-      this.aboutRow('作者', '在远方à')
-      this.aboutRow('开发者', '乐乐')
-      this.aboutRow('邮箱', 'your@email.com')
+      // ★ 海豹分支：去掉作者行，署名为本车（开发者：唐志华 / 邮箱）
+      this.aboutRow('开发者', '唐志华')
+      this.aboutRow('邮箱', '940423845@qq.com')
       this.aboutRow('版本号', this.ver.length > 0 ? this.ver : '—')
     }
     .width('100%')
