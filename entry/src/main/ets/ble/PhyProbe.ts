@@ -188,7 +188,7 @@ export class PhyProbe {
   private static async notify(verdict: string, summary: string): Promise<void> {
     try {
       const info: wantAgent.WantAgentInfo = {
-        wants: [{ bundleName: 'com.tangl.car.hmos', abilityName: 'MainAbility' }],
+        wants: [{ bundleName: 'com.tang.car.hmos', abilityName: 'MainAbility' }],
         actionType: wantAgent.OperationType.START_ABILITY,
         requestCode: 7301,
         wantAgentFlags: [wantAgent.WantAgentFlags.UPDATE_PRESENT_FLAG]
