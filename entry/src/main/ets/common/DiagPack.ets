@@ -1,7 +1,6 @@
 import { common, bundleManager } from '@kit.AbilityKit';
-import { fileIo as fs, Environment } from '@kit.CoreFileKit';
+import { fileIo as fs } from '@kit.CoreFileKit';
 import { zlib, BusinessError, deviceInfo } from '@kit.BasicServicesKit';
-import { abilityAccessCtrl, Permissions } from '@kit.AbilityKit';
 import { Logger } from './Logger';
 import { CmdLogStore } from './CmdLogStore';
 import { Preferences } from './Preferences';
@@ -101,86 +100,12 @@ export class DiagPack {
       return { ok: false, uri: '', reason: '压缩失败：' + DiagPack.errText(e) };
     }
 
-    // ── 3. 落盘：优先直接写 Download（安卓同款「默认下载目录」）──────
-    const granted: boolean = await DiagPack.ensureDownloadPerm(ctx);
-    const direct: string = DiagPack.copyToDownload(zipPath, base + '.zip');
-    if (direct.length > 0) {
-      Logger.add('[诊断包] 已导出 → ' + direct + '（' + DiagPack.sizeText(zipPath) + '）');
-      return { ok: true, uri: direct, reason: 'download' };
-    }
-
-    // ── 4. 兜底：系统「另存为」（选择器默认就停在 Download）─────────
-    Logger.add('[诊断包] Download 直写不可用（权限=' + (granted ? '已授予' : '未授予') +
-      '） → 回退另存为对话框');
+    // ── 3. 落盘：系统「另存为」选择器（默认停在 Download）─────────
+    // ★ 海豹分支：READ_WRITE_DOWNLOAD_DIRECTORY 是受限 ACL 权限且开放设备范围仅
+    //   PC/2in1/平板（手机不可申请，AGC 过检报 7014），已移除该权限与直写 Download
+    //   逻辑，统一走选择器保存。
     const r: ExportResult = await FileExport.saveFile(ctx, base + '.zip', zipPath);
     return r;
-  }
-
-  /**
-   * ★ 2026-11-15：申请 `ohos.permission.READ_WRITE_DOWNLOAD_DIRECTORY`（normal / user_grant）。
-   *
-   * 为什么必须申请：没有它 `Environment.getUserDownloadDir()` 抛 801、直写路径报 EPERM
-   * （真机 16:27 实测）。授予之后同一台机器就能**直接**把 zip 落到 我的手机/Download，
-   * 用户不用每次走一遍「另存为」对话框。已授予时系统不会再弹框。
-   * 被拒绝就只影响"省一次弹框"，功能仍走选择器 —— 所以失败不阻断流程。
-   */
-  private static async ensureDownloadPerm(ctx: common.UIAbilityContext): Promise<boolean> {
-    try {
-      const perms: Permissions[] = ['ohos.permission.READ_WRITE_DOWNLOAD_DIRECTORY'];
-      const at = abilityAccessCtrl.createAtManager();
-      const res = await at.requestPermissionsFromUser(ctx, perms);
-      const ok: boolean = res.authResults.length > 0 && res.authResults[0] === 0;
-      Logger.add('[诊断包] 下载目录权限：' + (ok ? '已授予' : '被拒绝'));
-      return ok;
-    } catch (e) {
-      Logger.add('[诊断包] 下载目录权限申请失败：' + DiagPack.errText(e));
-      return false;
-    }
-  }
-
-  /**
-   * 直接拷到「我的手机/Download」。成功返回最终绝对路径，失败返回空串。
-   *
-   * ★ 2026-11-15 真机实测：这台机器（OpenHarmony-7.0.0.111 / API 26）上
-   *   `Environment.getUserDownloadDir()` 直接抛 **801 The device doesn't support this api**，
-   *   所以不能只试这一个入口 —— 依次试三个真实存在的公共下载目录：
-   *     ① 环境接口（有的机型支持，返回已预授权的沙箱路径）
-   *     ② `/storage/media/100/local/files/Docs/Download`（本机 `ls` 实证的公共下载目录）
-   *     ③ `/storage/Users/currentUser/Download`（docs URI 映射出来的那一条）
-   *   每个都是 try 一次、失败就记日志换下一个；全失败才回退「另存为」对话框。
-   *   失败原因只记日志不外抛 —— 上层还有选择器兜底。
-   */
-  private static copyToDownload(srcPath: string, fileName: string): string {
-    const cands: string[] = [];
-    try {
-      const dl: string = Environment.getUserDownloadDir();
-      if (dl !== undefined && dl.length > 0) {
-        cands.push(dl);
-      }
-    } catch (e) {
-      Logger.add('[诊断包] 环境接口取下载目录不可用：' + DiagPack.errText(e));
-    }
-    cands.push('/storage/media/100/local/files/Docs/Download');
-    cands.push('/storage/Users/currentUser/Download');
-
-    for (const dl of cands) {
-      const dst: string = dl + '/' + fileName;
-      try {
-        // 同名（同一秒连点两次）先删再拷，否则 copyFileSync 报已存在
-        try {
-          if (fs.accessSync(dst)) {
-            fs.unlinkSync(dst);
-          }
-        } catch (e) {
-          // 不存在即无需删
-        }
-        fs.copyFileSync(srcPath, dst);
-        return dst;
-      } catch (e) {
-        Logger.add('[诊断包] 下载目录不可写 ' + dl + '：' + DiagPack.errText(e));
-      }
-    }
-    return '';
   }
 
   private static writeText(path: string, text: string): void {

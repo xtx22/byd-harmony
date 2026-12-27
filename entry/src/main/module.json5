@@ -87,18 +87,10 @@
         // ★ 2026-11-07（用户：「移植后台扫描抑制」）：读当前连接的 SSID 判断"是否在家"。
         //   仅用于「连上家庭 WiFi 就停后台扫描」，不上传、不落库。
         "name": "ohos.permission.GET_WIFI_INFO"
-      },
-      {
-        // ★ 2026-11-15（用户：「导出诊断包…文件保存的位置默认在我的手机/Download」）：
-        //   `ohos.permission.READ_WRITE_DOWNLOAD_DIRECTORY` 是 **normal / user_grant**（API 11+），
-        //   拿到它就能直接往公共 Download 写文件，不必每次弹「另存为」。
-        //   真机实证（API 26 / OpenHarmony-7.0.0.111）：没有这条权限时
-        //   `Environment.getUserDownloadDir()` 直接抛 801，直写
-        //   `/storage/Users/currentUser/Download` 报 13900001 EPERM。
-        "name": "ohos.permission.READ_WRITE_DOWNLOAD_DIRECTORY",
-        "reason": "$string:perm_download",
-        "usedScene": { "abilities": ["MainAbility"], "when": "inuse" }
       }
+      // ★ 海豹分支发布过检：READ_WRITE_DOWNLOAD_DIRECTORY 是受限 ACL 权限，
+      //   但 AGC 的开放设备范围只有 PC/2in1 与平板（手机不可申请，报 7014/权限范围不一致），
+      //   所以移除该权限；诊断包导出统一走系统「另存为」选择器（DiagPack 落到 FileExport）。
     ]
   }
 }
